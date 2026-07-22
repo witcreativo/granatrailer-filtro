@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo de Semirremolques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1116;
+    --bg2:#151a21;
+    --card:#1a212b;
+    --card-hover:#202936;
+    --line:#2a3442;
+    --txt:#eef2f6;
+    --muted:#94a3b3;
+    --accent:#f97316;
+    --accent-dark:#ea580c;
+    --ok:#22c55e;
+    --ok-bg:rgba(34,197,94,.12);
+    --no:#64748b;
+    --no-bg:rgba(100,116,139,.12);
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--txt);
+    min-height:100vh;
+  }
+  h1,h2,h3,.brand{font-family:'Archivo',sans-serif}
+
+  /* ============ HEADER ============ */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(14,17,22,.85);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .header-inner{
+    max-width:1280px;margin:0 auto;
+    padding:18px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand-mark{
+    width:46px;height:46px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:20px;color:#fff;
+    box-shadow:0 4px 18px rgba(249,115,22,.35);
+  }
+  .brand h1{font-size:20px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+  .brand small{display:block;font-size:12px;color:var(--muted);font-weight:500;letter-spacing:2px;text-transform:uppercase}
+
+  /* ============ FILTROS ============ */
+  .filters{
+    max-width:1280px;margin:0 auto;
+    padding:26px 24px 6px;
+  }
+  .filters-label{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-weight:600}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{
+    padding:9px 18px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);
+    color:var(--txt);font-size:14px;font-weight:600;
+    cursor:pointer;transition:all .2s;
+    font-family:'Inter',sans-serif;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip .count{
+    display:inline-block;margin-left:7px;font-size:11px;font-weight:700;
+    background:rgba(255,255,255,.14);padding:1px 7px;border-radius:999px;
+  }
+  .chip:not(.active) .count{background:rgba(255,255,255,.07);color:var(--muted)}
+
+  /* ============ GRID ============ */
+  .grid{
+    max-width:1280px;margin:0 auto;
+    padding:28px 24px 80px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:24px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    cursor:pointer;
+    transition:transform .25s,box-shadow .25s,border-color .25s;
+  }
+  .card:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .card-img{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0a0d11}
+  .card-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+  .card:hover .card-img img{transform:scale(1.06)}
+  .badge-tipo{
+    position:absolute;top:12px;left:12px;
+    background:rgba(14,17,22,.82);backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,.12);
+    padding:5px 12px;border-radius:999px;
+    font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+  }
+  .card-body{padding:18px 20px 20px}
+  .card-body h3{font-size:18px;font-weight:800;margin-bottom:4px}
+  .card-body .anio{color:var(--muted);font-size:13.5px;font-weight:500}
+  .card-cta{
+    margin-top:14px;display:flex;align-items:center;gap:8px;
+    color:var(--accent);font-size:13.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+  }
+  .card-cta svg{transition:transform .2s}
+  .card:hover .card-cta svg{transform:translateX(4px)}
+
+  .empty{grid-column:1/-1;text-align:center;padding:80px 20px;color:var(--muted)}
+
+  /* ============ MODAL FICHA ============ */
+  .overlay{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(5,7,10,.78);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;
+    padding:24px;
+  }
+  .overlay.open{display:flex;animation:fadeIn .25s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .modal{
+    background:var(--bg2);
+    border:1px solid var(--line);
+    border-radius:20px;
+    width:min(1120px,100%);
+    max-height:90vh;
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    animation:slideUp .3s;
+  }
+  @keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .modal-top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 26px;border-bottom:1px solid var(--line);
+  }
+  .modal-top .crumb{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+  .btn-close{
+    width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card);color:var(--txt);font-size:18px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:all .2s;
+  }
+  .btn-close:hover{background:var(--accent);border-color:var(--accent)}
+  .modal-body{
+    overflow-y:auto;
+    display:grid;
+    grid-template-columns:1.15fr 1fr;
+    gap:0;
+  }
+  /* Galería */
+  .gallery{padding:24px;border-right:1px solid var(--line)}
+  .gallery-main{
+    border-radius:14px;overflow:hidden;aspect-ratio:16/11;background:#0a0d11;
+    border:1px solid var(--line);
+  }
+  .gallery-main img{width:100%;height:100%;object-fit:cover}
+  .thumbs{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .thumbs img{
+    width:82px;height:60px;object-fit:cover;border-radius:8px;cursor:pointer;
+    border:2px solid var(--line);opacity:.65;transition:all .2s;
+  }
+  .thumbs img:hover{opacity:1}
+  .thumbs img.sel{border-color:var(--accent);opacity:1}
+  /* Info */
+  .info{padding:26px 28px 34px}
+  .info h2{font-size:26px;font-weight:900;line-height:1.15;margin-bottom:8px}
+  .info .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .pill{
+    padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:700;
+    background:var(--card);border:1px solid var(--line);
+  }
+  .pill.accent{background:rgba(249,115,22,.12);border-color:rgba(249,115,22,.4);color:var(--accent)}
+  .sec-title{
+    font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+    font-weight:700;margin:24px 0 12px;display:flex;align-items:center;gap:10px;
+  }
+  .sec-title::after{content:'';flex:1;height:1px;background:var(--line)}
+  .specs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .spec{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:11px 14px;
+  }
+  .spec .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:3px}
+  .spec .v{font-size:15px;font-weight:700}
+  .bools{display:flex;flex-wrap:wrap;gap:9px}
+  .bool{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;
+    border:1px solid;
+  }
+  .bool.si{background:var(--ok-bg);border-color:rgba(34,197,94,.35);color:var(--ok)}
+  .bool.no{background:var(--no-bg);border-color:rgba(100,116,139,.3);color:var(--no)}
+  .desc{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;font-size:14.5px;line-height:1.65;color:#cbd5e1;
+  }
+  .cta-btn{
+    margin-top:26px;width:100%;
+    padding:15px;border:none;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+    color:#fff;font-size:15px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+    cursor:pointer;font-family:'Archivo',sans-serif;transition:filter .2s;
+  }
+  .cta-btn:hover{filter:brightness(1.12)}
+
+  /* ============ FOOTER ============ */
+  footer{
+    border-top:1px solid var(--line);
+    padding:30px 24px;text-align:center;color:var(--muted);font-size:13px;
+  }
+
+  @media(max-width:900px){
+    .modal-body{grid-template-columns:1fr}
+    .gallery{border-right:none;border-bottom:1px solid var(--line)}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">ST</div>
+      <div>
+        <h1>Semirremolques</h1>
+        <small>Catálogo de ocasión</small>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="filters">
+  <div class="filters-label">Tipos de semirremolque</div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<footer>
+  Catálogo de demostración · Los datos y fotos son de ejemplo — sustituir por el inventario real
+</footer>
+
+<!-- ============ MODAL ============ -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-top">
+      <span class="crumb" id="crumb"></span>
+      <button class="btn-close" id="btnClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="gallery">
+        <div class="gallery-main"><img id="mainImg" src="" alt="Foto del semirremolque"></div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div class="info" id="info"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   DATOS DE EJEMPLO
+   En la web final cada ficha se rellena desde el panel de WordPress.
+   Campos condicionales por tipo:
+   - volumen (m³) y "basculante"  → solo Bañera/Volquete y Basculante
+   - marcaMotor / horasMotor / fechaATP → solo Frigorífico y Frigolonas
+===================================================================== */
+const TIPOS = [
+  "Bañera / Volquete","Basculante","Frigorífico","Lonas Correderas",
+  "Plataforma / Lateral Bajo","Góndola","Cisterna","Portacoches","Chasis","Frigolonas"
+];
+const TIPOS_VOLUMEN = ["Bañera / Volquete","Basculante"];
+const TIPOS_MOTOR   = ["Frigorífico","Frigolonas"];
+
+const TRAILERS = [
+  {
+    id:1, tipo:"Bañera / Volquete", marcaModelo:"Galucho Bañera Acero 25 m³", anio:2019,
+    fotos:["images/5_Semirremolque_volquete_de_obra_Galucho.png","images/2_Semirremolques_volquete_de_obra_260.png"],
+    frenos:"Disco", neumaticos:"385/65 R22.5 · 60%", suspension:"Neumática",
+    alturaInterior:"—", piso:"Acero antidesgaste", ejes:3, longitud:"9,20 m",
+    volumen:25, basculante:"Sí",
+    elevadorEje:true, elevacionTecho:false, techoCorredero:false, plataformaElevadora:false, pisoAluminio:false,
+    descripcion:"Bañera de acero Hardox en muy buen estado general. Caja sin golpes estructurales, puerta trasera basculante con apertura hidráulica. Revisado frenos y suspensiones. ITV al día. Ideal para obra y áridos."
+  },
+  {
+    id:2, tipo:"Bañera / Volquete", marcaModelo:"Benalu Optiliner 50", anio:2021,
+    fotos:["images/2_Semirremolques_volquete_de_obra_260.png"],
+    frenos:"Disco", neumaticos:"385/65 R22.5 · 80%", suspension:"Neumática",
+    alturaInterior:"—", piso:"Aluminio", ejes:3, longitud:"9,60 m",
+    volumen:50, basculante:"Sí",
+    elevadorEje:true, elevacionTecho:false, techoCorredero:false, plataformaElevadora:false, pisoAluminio:true,
+    descripcion:"Bañera de aluminio para cereal y agro. Muy ligera, tara reducida. Lona corredera de cierre superior en perfecto estado. Un solo propietario."
+  },
+  {
+    id:3, tipo:"Basculante", marcaModelo:"LeciTrailer Basculante Aluminio 48 m³", anio:2018,
+    fotos:["images/1_Basculante_aluminio_cereal_de_segunda.png","images/6_Semirremolque_basculante_aluminio.png","images/3_Semirremolque_basculante_aluminio.png"],
+    frenos:"Disco", neumaticos:"385/65 R22.5 · 50%", suspension:"Neumática",
+    alturaInterior:"—", piso:"Aluminio", ejes:3, longitud:"10,10 m",
+    volumen:48, basculante:"Sí",
+    elevadorEje:true, elevacionTecho:false, techoCorredero:true, plataformaElevadora:false, pisoAluminio:true,
+    descripcion:"Basculante integral de aluminio para cereales. Caja muy entera, sin abolladuras relevantes. Techo corredero eléctrico. Chasis revisado y patas nuevas."
+  },
+  {
+    id:4, tipo:"Frigorífico", marcaModelo:"LeciTrailer Frigorífico Carrier Vector", anio:2020,
+    fotos:["images/4__Lecitrailer_Trailer_Reefer_Standard.png","images/8_40_Tons_53_Foot_Reefer_Trailer_Refrigerated.png"],
+    frenos:"Disco", neumaticos:"385/65 R22.5 · 70%", suspension:"Neumática",
+    alturaInterior:"2,65 m", piso:"Aluminio", ejes:3, longitud:"13,62 m",
+    marcaMotor:"Carrier Vector 1950", horasMotor:6200, fechaATP:"03/2028",
+    elevadorEje:true, elevacionTecho:false, techoCorredero:false, plataformaElevadora:false, pisoAluminio:true,
+    descripcion:"Caja frigorífica FRC con equipo Carrier Vector 1950 en perfecto funcionamiento. Certificado ATP en vigor hasta 2028. Paredes sin golpes, evaporador revisado con última puesta a punto oficial."
+  },
+  {
+    id:5, tipo:"Frigorífico", marcaModelo:"Schmitz Cargobull S.KO Cool", anio:2017,
+    fotos:["images/8_40_Tons_53_Foot_Reefer_Trailer_Refrigerated.png"],
+    frenos:"Disco", neumaticos:"385/60 R22.5 · 40%", suspension:"Neumática",
+    alturaInterior:"2,60 m", piso:"Aluminio", ejes:3, longitud:"13,62 m",
+    marcaMotor:"Thermo King SLXi 300", horasMotor:11400, fechaATP:"11/2026",
+    elevadorEje:false, elevacionTecho:false, techoCorredero:false, plataformaElevadora:false, pisoAluminio:true,
+    descripcion:"Frigorífico multi-temperatura con equipo Thermo King. Horas certificadas en libro de mantenimiento. Precio negociable por horas de motor."
+  },
+  {
+    id:6, tipo:"Lonas Correderas", marcaModelo:"LeciTrailer Tautliner XL", anio:2022,
+    fotos:["images/1_Semirremolques_tautliner_lonas_correderas.png","images/7_Semirremolques_tautliner_lonas_correderas.png"],
+    frenos:"Disco", neumaticos:"385/65 R22.5 · 90%", suspension:"Neumática",
+    alturaInterior:"2,70 m", piso:"Madera contrachapada", ejes:3, longitud:"13,62 m",
+    elevadorEje:true, elevacionTecho:true, techoCorredero:true, plataformaElevadora:false, pisoAluminio:false,
+    descripcion:"Tautliner seminuevo con lonas correderas laterales y techo elevable para carga por encima. Certificado XL para transporte de bebidas. Código de carga EN 12642."
+  },
+  {
+    id:7, tipo:"Lonas Correderas", marcaModelo:"Krone Profi Liner SD", anio:2016,
+    fotos:["images/7_Semirremolques_tautliner_lonas_correderas.png","images/9_Semirremolques_tautliner_lonas_correderas.png"],
+    frenos:"Disco", neumaticos:"385/65 R22.5 · 55%", suspension:"Neumática",
+    alturaInterior:"2,65 m", piso:"Madera contrachapada", ejes:3, longitud:"13,62 m",
+    elevadorEje:true, elevacionTecho:false, techoCorredero:true, plataformaElevadora:false, pisoAluminio:false,
+    descripcion:"Tautliner estándar en buen estado de uso. Lonas laterales con pocos años, cerrajería revisada. Disponible inmediatamente."
+  },
+  {
+    id:8, tipo:"Plataforma / Lateral Bajo", marcaModelo:"LeciTrailer Plataforma Extensible", anio:2015,
+    fotos:["images/10_TRC_activos.png","images/2_Remolque_semirremolque_de_plataforma.png"],
+    frenos:"Disco", neumaticos:"385/65 R22.5 · 45%", suspension:"Neumática",
+    alturaInterior:"—", piso:"Madera + chapa estriada", ejes:3, longitud:"13,60 m (ext. 18 m)",
+    elevadorEje:false, elevacionTecho:false, techoCorredero:false, plataformaElevadora:false, pisoAluminio:false,
+    descripcion:"Plataforma abierta extensible para cargas largas. Twist-locks para contenedor incluidos. Chasis sano, sin soldaduras de reparación."
+  },
+  {
+    id:9, tipo:"Góndola", marcaModelo:"LeciTrailer Góndola Portamáquinas 3 ejes", anio:2021,
+    fotos:["images/3_LeciTrailer_Porta_m_quinas.png","images/6_Semirremolque_porta_m_quinas_nuevo.png"],
+    frenos:"Disco", neumaticos:"235/75 R17.5 · 85%", suspension:"Neumática",
+    alturaInterior:"—", piso:"Madera tropical", ejes:3, longitud:"13,00 m",
+    elevadorEje:true, elevacionTecho:false, techoCorredero:false, plataformaElevadora:true, pisoAluminio:false,
+    descripcion:"Góndola porta-máquinas con rampas hidráulicas plegables y plataforma elevadora trasera. Hueco para ruedas, anclajes certificados. Como nueva, muy poco uso."
+  },
+  {
+    id:10, tipo:"Cisterna", marcaModelo:"GT Trailers Cisterna Carburante 40.000 L", anio:2014,
+    fotos:["images/1_Semirremolque_cisterna_Gt_Semi_Trailers.png"],
+    frenos:"Tambor", neumaticos:"385/65 R22.5 · 60%", suspension:"Neumática",
+    alturaInterior:"—", piso:"—", ejes:3, longitud:"11,80 m",
+    elevadorEje:false, elevacionTecho:false, techoCorredero:false, plataformaElevadora:false, pisoAluminio:false,
+    descripcion:"Cisterna de acero inoxidable para carburantes, 4 compartimentos. ADR en vigor, última revisión periódica pasada sin incidencias. Equipo de descarga por gravedad."
+  },
+  {
+    id:11, tipo:"Portacoches", marcaModelo:"Rolfo Portacoches 8/9 vehículos", anio:2013,
+    fotos:["images/2_Cami_n_portacoches_remolque_transportador.png","images/4_Camiones_portacoches_en_venta_nuevos.png"],
+    frenos:"Disco", neumaticos:"315/60 R22.5 · 65%", suspension:"Neumática",
+    alturaInterior:"—", piso:"Chapa perforada", ejes:2, longitud:"13,80 m",
+    elevadorEje:false, elevacionTecho:true, techoCorredero:false, plataformaElevadora:true, pisoAluminio:false,
+    descripcion:"Portacoches europeo para 8-9 turismos, plataformas hidráulicas ajustables. Estructura revisada, hidráulica en perfecto estado. Listo para trabajar."
+  },
+  {
+    id:12, tipo:"Chasis", marcaModelo:"Schmitz Chasis Portacontenedores 40'", anio:2019,
+    fotos:["images/3_Alquiler_de_semirremolque_portacontenedores.png","images/6_Alquiler_de_semirremolque_portacontenedores.png","images/5_Semirremolque_Chasis_Portacontenedores.png"],
+    frenos:"Disco", neumaticos:"385/65 R22.5 · 75%", suspension:"Neumática",
+    alturaInterior:"—", piso:"—", ejes:3, longitud:"12,45 m",
+    elevadorEje:true, elevacionTecho:false, techoCorredero:false, plataformaElevadora:false, pisoAluminio:false,
+    descripcion:"Chasis portacontenedores multifunción para 20', 30', 40' y 45'. Twist-locks revisados, deslizante para ajuste de carga. Muy poco kilometraje."
+  },
+  {
+    id:13, tipo:"Frigolonas", marcaModelo:"Guillén Frigolona Carrier", anio:2018,
+    fotos:["images/9_Semirremolques_tautliner_lonas_correderas.png"],
+    frenos:"Disco", neumaticos:"385/65 R22.5 · 70%", suspension:"Neumática",
+    alturaInterior:"2,68 m", piso:"Aluminio", ejes:3, longitud:"13,62 m",
+    marcaMotor:"Carrier Supra 950", horasMotor:8900, fechaATP:"06/2027",
+    elevadorEje:true, elevacionTecho:true, techoCorredero:false, plataformaElevadora:false, pisoAluminio:true,
+    descripcion:"Frigolona (lona con equipo de frío) muy versátil: carga lateral y trasera con temperatura controlada. Equipo Carrier revisado en servicio oficial. ATP en vigor."
+  }
+];
+
+/* ============ RENDER: FILTROS ============ */
+const chipsEl = document.getElementById('chips');
+const gridEl  = document.getElementById('grid');
+let filtroActivo = "Todos";
+
+function renderChips(){
+  const todos = [{t:"Todos", n:TRAILERS.length}].concat(
+    TIPOS.map(t=>({t, n:TRAILERS.filter(x=>x.tipo===t).length}))
+  );
+  chipsEl.innerHTML = todos.map(({t,n})=>
+    `<button class="chip ${t===filtroActivo?'active':''}" data-tipo="${t}">${t}<span class="count">${n}</span></button>`
+  ).join('');
+}
+
+/* ============ RENDER: GRID ============ */
+function renderGrid(){
+  const lista = filtroActivo==="Todos" ? TRAILERS : TRAILERS.filter(x=>x.tipo===filtroActivo);
+  if(!lista.length){
+    gridEl.innerHTML = `<div class="empty"><h3>No hay vehículos en esta categoría</h3><p>Añade fichas de este tipo desde el panel.</p></div>`;
+    return;
+  }
+  gridEl.innerHTML = lista.map(t=>`
+    <article class="card" data-id="${t.id}">
+      <div class="card-img">
+        <img src="${t.fotos[0]}" alt="${t.marcaModelo}" loading="lazy">
+        <span class="badge-tipo">${t.tipo}</span>
+      </div>
+      <div class="card-body">
+        <h3>${t.marcaModelo}</h3>
+        <div class="anio">Año ${t.anio}</div>
+        <div class="card-cta">
+          Ver ficha
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+/* ============ RENDER: FICHA (MODAL) ============ */
+const overlay = document.getElementById('overlay');
+const mainImg = document.getElementById('mainImg');
+const thumbsEl = document.getElementById('thumbs');
+const infoEl = document.getElementById('info');
+const crumbEl = document.getElementById('crumb');
+
+const siNo = v => v
+  ? `<span class="bool si">✓ Sí</span>`
+  : `<span class="bool no">✕ No</span>`;
+
+function spec(k,v){ return `<div class="spec"><div class="k">${k}</div><div class="v">${v ?? '—'}</div></div>`; }
+
+function abrirFicha(t){
+  crumbEl.textContent = `${t.tipo} · Ref. ${String(t.id).padStart(3,'0')}`;
+
+  // Galería
+  mainImg.src = t.fotos[0];
+  thumbsEl.innerHTML = t.fotos.map((f,i)=>
+    `<img src="${f}" class="${i===0?'sel':''}" data-src="${f}" alt="Foto ${i+1}">`
+  ).join('');
+
+  const esVolumen = TIPOS_VOLUMEN.includes(t.tipo);
+  const esMotor   = TIPOS_MOTOR.includes(t.tipo);
+
+  let specs = "";
+  specs += spec("Marca / Modelo", t.marcaModelo);
+  specs += spec("Año", t.anio);
+  specs += spec("Tipo de frenos", t.frenos);
+  specs += spec("Neumáticos", t.neumaticos);
+  specs += spec("Tipo de suspensión", t.suspension);
+  specs += spec("Altura interior", t.alturaInterior);
+  specs += spec("Piso", t.piso);
+  specs += spec("Número de ejes", t.ejes);
+  specs += spec("Longitud", t.longitud);
+  if(esVolumen){
+    specs += spec("Volumen", t.volumen + " m³");
+    specs += spec("Basculante", t.basculante);
+  }
+  if(esMotor){
+    specs += spec("Marca motor", t.marcaMotor);
+    specs += spec("Horas motor", t.horasMotor.toLocaleString('es-ES') + " h");
+    specs += spec("Fecha ATP", t.fechaATP);
+  }
+
+  infoEl.innerHTML = `
+    <h2>${t.marcaModelo}</h2>
+    <div class="meta">
+      <span class="pill accent">${t.tipo}</span>
+      <span class="pill">Año ${t.anio}</span>
+      <span class="pill">${t.ejes} ejes</span>
+    </div>
+
+    <div class="sec-title">Equipamiento</div>
+    <div class="bools">
+      <span class="bool ${t.elevadorEje?'si':'no'}">${t.elevadorEje?'✓':'✕'} Elevador de eje</span>
+      <span class="bool ${t.elevacionTecho?'si':'no'}">${t.elevacionTecho?'✓':'✕'} Elevación de techo</span>
+      <span class="bool ${t.techoCorredero?'si':'no'}">${t.techoCorredero?'✓':'✕'} Techo corredero</span>
+      <span class="bool ${t.plataformaElevadora?'si':'no'}">${t.plataformaElevadora?'✓':'✕'} Plataforma elevadora</span>
+      <span class="bool ${t.pisoAluminio?'si':'no'}">${t.pisoAluminio?'✓':'✕'} Piso de aluminio</span>
+    </div>
+
+    <div class="sec-title">Características</div>
+    <div class="specs">${specs}</div>
+
+    <div class="sec-title">Descripción</div>
+    <div class="desc">${t.descripcion}</div>
+
+    <button class="cta-btn" onclick="alert('Aquí iría el formulario de contacto o botón de WhatsApp de la web final.')">Solicitar información</button>
+  `;
+
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarFicha(){
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ============ EVENTOS ============ */
+chipsEl.addEventListener('click', e=>{
+  const chip = e.target.closest('.chip');
+  if(!chip) return;
+  filtroActivo = chip.dataset.tipo;
+  renderChips(); renderGrid();
+});
+
+gridEl.addEventListener('click', e=>{
+  const card = e.target.closest('.card');
+  if(!card) return;
+  const t = TRAILERS.find(x=>x.id==card.dataset.id);
+  if(t) abrirFicha(t);
+});
+
+thumbsEl.addEventListener('click', e=>{
+  const img = e.target.closest('img');
+  if(!img) return;
+  mainImg.src = img.dataset.src;
+  thumbsEl.querySelectorAll('img').forEach(i=>i.classList.toggle('sel', i===img));
+});
+
+document.getElementById('btnClose').addEventListener('click', cerrarFicha);
+overlay.addEventListener('click', e=>{ if(e.target===overlay) cerrarFicha(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') cerrarFicha(); });
+
+/* ============ INIT ============ */
+renderChips();
+renderGrid();
+</script>
+</body>
+</html>
